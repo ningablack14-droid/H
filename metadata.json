@@ -1,0 +1,6 @@
+{
+  "name": "Ultimate Football",
+  "description": "Realistic 3D mobile football game featuring local two-player split-controls on one phone, real-time online multiplayer, AI matches, and training challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player's private profile, career stats, and preferred team.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "email": { "type": "string", "description": "Player email address (private)." },
+        "preferredTeamId": { "type": "string", "description": "Favorite club or national team ID." },
+        "wins": { "type": "integer", "description": "Total matches won." },
+        "draws": { "type": "integer", "description": "Total matches drawn." },
+        "losses": { "type": "integer", "description": "Total matches lost." },
+        "goalsScored": { "type": "integer", "description": "Total goals scored." },
+        "goalsConceded": { "type": "integer", "description": "Total goals conceded." },
+        "rating": { "type": "integer", "description": "Skill Elo rating." },
+        "careerLevel": { "type": "integer", "description": "Current career progression tier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "wins", "draws", "losses", "goalsScored", "goalsConceded", "rating", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public ranked player summary without PII for global leaderboards and friend lookups.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Player UID." },
+        "displayName": { "type": "string", "description": "Public player tag." },
+        "clubId": { "type": "string", "description": "Selected club ID." },
+        "wins": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "goalsScored": { "type": "integer" },
+        "rating": { "type": "integer" },
+        "ranked": { "type": "boolean", "description": "True for public ranked leaderboard entries." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "clubId", "wins", "draws", "losses", "goalsScored", "rating", "ranked", "createdAt", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed match history record owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["SINGLE_PLAYER", "LOCAL_2P", "ONLINE", "CAREER"] },
+        "homeTeamName": { "type": "string" },
+        "awayTeamName": { "type": "string" },
+        "homeScore": { "type": "integer" },
+        "awayScore": { "type": "integer" },
+        "outcome": { "type": "string", "enum": ["WIN", "DRAW", "LOSS"] },
+        "stadiumName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "homeTeamName", "awayTeamName", "homeScore", "awayScore", "outcome", "stadiumName", "createdAt"]
+    },
+    "FriendEntry": {
+      "title": "FriendEntry",
+      "description": "Friend link inside a user's personal friends subcollection.",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "clubId": { "type": "string" },
+        "rating": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName", "clubId", "rating", "createdAt"]
+    },
+    "MatchInvitation": {
+      "title": "MatchInvitation",
+      "description": "Direct online match invitation between two authenticated players.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "toUid": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "toUid", "roomCode", "status", "createdAt", "updatedAt"]
+    },
+    "MatchRoom": {
+      "title": "MatchRoom",
+      "description": "Real-time online multiplayer match room with host-authoritative physics state and guest input stream.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "guestUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "guestName": { "type": "string" },
+        "hostTeamId": { "type": "string" },
+        "guestTeamId": { "type": "string" },
+        "stadiumId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "hostScore": { "type": "integer" },
+        "guestScore": { "type": "integer" },
+        "matchSeconds": { "type": "integer" },
+        "matchHalf": { "type": "integer" },
+        "ballX": { "type": "number" },
+        "ballY": { "type": "number" },
+        "ballZ": { "type": "number" },
+        "ballVx": { "type": "number" },
+        "ballVy": { "type": "number" },
+        "ballVz": { "type": "number" },
+        "playerPositions": { "type": "array" },
+        "guestInputX": { "type": "number" },
+        "guestInputY": { "type": "number" },
+        "guestSprint": { "type": "boolean" },
+        "guestAction": { "type": "string" },
+        "guestSeq": { "type": "integer" },
+        "lastEvent": { "type": "string" },
+        "hostHeartbeat": { "type": "integer" },
+        "guestHeartbeat": { "type": "integer" },
+        "winnerUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode", "hostUid", "guestUid", "hostName", "guestName",
+        "hostTeamId", "guestTeamId", "stadiumId", "visibility", "status",
+        "hostScore", "guestScore", "matchSeconds", "matchHalf",
+        "ballX", "ballY", "ballZ", "ballVx", "ballVy", "ballVz",
+        "playerPositions", "guestInputX", "guestInputY", "guestSprint",
+        "guestAction", "guestSeq", "lastEvent", "hostHeartbeat",
+        "guestHeartbeat", "winnerUid", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profile and career progress."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "User-owned match history entries."
+    },
+    "/users/{userId}/friends/{friendUid}": {
+      "schema": { "$ref": "#/entities/FriendEntry" },
+      "description": "User-owned friends list."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public player leaderboard entry (no PII)."
+    },
+    "/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/MatchInvitation" },
+      "description": "Online match invitations between friends."
+    },
+    "/match_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/MatchRoom" },
+      "description": "Real-time online multiplayer football match rooms."
+    }
+  }
+}
