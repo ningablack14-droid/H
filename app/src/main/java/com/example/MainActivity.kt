@@ -27,6 +27,7 @@ import com.example.data.repository.FirebaseFootballRepository
 import com.example.data.repository.SettingsRepository
 import com.example.ui.auth.AuthScreen
 import com.example.ui.auth.attemptAutoSignIn
+import com.example.ui.auth.safeFirebaseAuth
 import com.example.ui.match.MatchScreen
 import com.example.ui.screens.MainMenuScreen
 import com.example.ui.screens.MenuDestination
@@ -38,9 +39,7 @@ import com.example.ui.screens.TeamsDatabaseScreen
 import com.example.ui.screens.TrainingSelectScreen
 import com.example.ui.theme.UltimateFootballTheme
 import com.example.viewmodel.MainViewModel
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 
 sealed interface AppScreen {
@@ -72,24 +71,29 @@ fun UltimateFootballRoot() {
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    val firebaseAuth = remember(context) { safeFirebaseAuth(context) }
+    var currentUser by remember { mutableStateOf(firebaseAuth?.currentUser) }
     var guestMode by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
-            if (auth.currentUser != null) guestMode = false
+    DisposableEffect(firebaseAuth) {
+        if (firebaseAuth == null) {
+            onDispose { }
+        } else {
+            val listener = FirebaseAuth.AuthStateListener { auth ->
+                currentUser = auth.currentUser
+                if (auth.currentUser != null) guestMode = false
+            }
+            firebaseAuth.addAuthStateListener(listener)
+            onDispose { firebaseAuth.removeAuthStateListener(listener) }
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    LaunchedEffect(Unit) {
-        if (Firebase.auth.currentUser == null) {
+    LaunchedEffect(firebaseAuth) {
+        if (firebaseAuth != null && firebaseAuth.currentUser == null) {
             attemptAutoSignIn(
                 context = context,
                 credentialManager = credentialManager,
-                onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+                onAuthSuccess = { currentUser = firebaseAuth.currentUser },
                 onUnauthenticated = {},
                 scope = scope
             )
@@ -98,7 +102,7 @@ fun UltimateFootballRoot() {
 
     if (currentUser == null && !guestMode) {
         AuthScreen(
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+            onAuthSuccess = { currentUser = firebaseAuth?.currentUser },
             onContinueAsGuest = { guestMode = true }
         )
     } else {
@@ -114,7 +118,7 @@ fun UltimateFootballRoot() {
                 email = email,
                 onRequireSignInReset = {
                     guestMode = false
-                    currentUser = Firebase.auth.currentUser
+                    currentUser = firebaseAuth?.currentUser
                 }
             )
         }
